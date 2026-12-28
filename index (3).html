@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>PIXELWERK GAMES – Kleine coole Games</title>
+  <meta name="description" content="PIXELWERK GAMES – kleine coole Games. Spiele MORDOKU II und entdecke weitere Spiele.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0d1320;--panel:#151e2e;--panel2:#1b273a;--gold:#e7bd72;--gold2:#f4d69e;--text:#f5f2eb;--muted:#aab4c3;--line:rgba(231,189,114,.2)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26334a 0%,var(--bg) 55%);color:var(--text);font-family:"DM Sans",sans-serif;line-height:1.6}
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(1100px,calc(100% - 40px));margin:auto}
+    header{position:sticky;top:0;z-index:10;background:rgba(13,19,32,.84);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.07)}
+    nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{font-weight:800;letter-spacing:1.5px}.brand span{color:var(--gold)}
+    .navlinks{display:flex;gap:25px;color:var(--muted);font-size:.94rem}.navlinks a:hover{color:var(--gold2)}
+    .hero{text-align:center;padding:100px 0 76px}
+    .eyebrow{display:inline-block;color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:.78rem;letter-spacing:2px;text-transform:uppercase}
+    h1,h2,h3{font-family:"Playfair Display",serif;line-height:1.15}
+    h1{font-size:clamp(2.8rem,8vw,5.7rem);letter-spacing:2px;margin:22px 0 10px}
+    h1 span{color:var(--gold)}
+    .hero p{color:var(--muted);font-size:1.15rem;margin:0 auto 30px}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 21px;border-radius:12px;font-weight:700;transition:.2s}
+    .button-primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1b1b;box-shadow:0 10px 30px rgba(231,189,114,.15)}
+    .button-primary:hover{transform:translateY(-2px);box-shadow:0 14px 35px rgba(231,189,114,.25)}
+    .button-ghost{border:1px solid var(--line);color:var(--gold2)}
+    section{padding:42px 0 70px}
+    .section-head{text-align:center;margin-bottom:30px}
+    .section-head h2{font-size:clamp(2rem,5vw,3rem);margin:0 0 9px}
+    .section-head p{color:var(--muted);margin:0}
+    .game-card{display:grid;grid-template-columns:1.1fr .9fr;overflow:hidden;background:linear-gradient(135deg,var(--panel),#111a29);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.24)}
+    .game-art{min-height:320px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#34435a,#172235 65%,#111827)}
+    .game-art:before,.game-art:after{content:"";position:absolute;border:1px solid rgba(231,189,114,.18);border-radius:50%;width:270px;height:270px}
+    .game-art:after{width:360px;height:360px}
+    .magnifier{font-size:7rem;filter:drop-shadow(0 15px 20px rgba(0,0,0,.35));z-index:1}
+    .game-info{padding:clamp(25px,5vw,48px);align-self:center}
+    .tag{display:inline-block;color:var(--gold);font-size:.76rem;letter-spacing:1.6px;text-transform:uppercase;font-weight:700}
+    .game-info h3{font-size:2.4rem;margin:12px 0}
+    .game-info p{color:var(--muted);margin:0 0 22px}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+    .meta span{font-size:.82rem;color:#d9e0e9;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);padding:6px 10px;border-radius:99px}
+    .features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .feature{background:rgba(21,30,46,.8);border:1px solid rgba(255,255,255,.07);border-radius:17px;padding:22px}
+    .feature .icon{font-size:1.7rem}.feature h3{font-size:1.25rem;margin:12px 0 5px}.feature p{color:var(--muted);font-size:.92rem;margin:0}
+    .coming{margin-top:20px;text-align:center;padding:35px 20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+    .coming strong{display:block;color:var(--gold2);font-family:"Playfair Display",serif;font-size:1.5rem;margin-bottom:5px}
+    footer{border-top:1px solid rgba(255,255,255,.07);padding:25px 0;color:#8490a2;font-size:.85rem;text-align:center}
+    @media(max-width:720px){.hero{padding:75px 0 55px}.navlinks{gap:13px;font-size:.83rem}.game-card{grid-template-columns:1fr}.game-art{min-height:230px}.magnifier{font-size:5.5rem}.features{grid-template-columns:1fr}.game-info h3{font-size:2rem}}
+    @media(max-width:420px){.brand{font-size:.88rem}.navlinks{gap:9px}.wrap{width:min(100% - 28px,1100px)}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav aria-label="Hauptnavigation">
+        <a class="brand" href="#start">PIXELWERK <span>GAMES</span></a>
+        <div class="navlinks">
+          <a href="#start">Start</a>
+          <a href="#spiele">Spiele</a>
+          <a href="#ueber">Über uns</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="start">
+      <div class="wrap">
+        <span class="eyebrow">Willkommen in der Spielwelt</span>
+        <h1>PIXELWERK <span>GAMES</span></h1>
+        <p>Kleine coole Games. Große Ideen. Direkt im Browser spielen.</p>
+        <a class="button button-primary" href="#spiele">Spiele entdecken <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section id="spiele">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Unsere Spiele</h2>
+          <p>Such dir ein Spiel aus und leg direkt los.</p>
+        </div>
+
+        <article class="game-card">
+          <div class="game-art" aria-label="Symbolbild für ein Detektivspiel">
+            <div class="magnifier" aria-hidden="true">🔎</div>
+          </div>
+          <div class="game-info">
+            <span class="tag">Rätsel · Krimi · Denkspiel</span>
+            <h3>MORDOKU II</h3>
+            <p>Untersuche spannende Fälle, sammle Hinweise und kombiniere clever. Findest du heraus, was wirklich passiert ist?</p>
+            <div class="meta">
+              <span>🕵️ Detektiv-Modus</span>
+              <span>📁 20 Fälle</span>
+              <span>🌐 Browser-Spiel</span>
+            </div>
+            <a class="button button-primary" href="mordoku.html">Jetzt spielen <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="ueber">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Was dich erwartet</h2>
+          <p>Eine kleine Spiele-Seite, die Schritt für Schritt wächst.</p>
+        </div>
+        <div class="features">
+          <div class="feature"><div class="icon">🎮</div><h3>Direkt loslegen</h3><p>Keine Installation nötig – die Spiele laufen direkt im Browser.</p></div>
+          <div class="feature"><div class="icon">🧩</div><h3>Knobeln & entdecken</h3><p>Finde Hinweise, löse Aufgaben und probiere neue Ideen aus.</p></div>
+          <div class="feature"><div class="icon">✨</div><h3>Immer mehr</h3><p>PIXELWERK GAMES soll mit neuen kleinen Games weiterwachsen.</p></div>
+        </div>
+        <div class="coming"><strong>Weitere Spiele kommen bald!</strong>Schau später wieder vorbei – hier ist noch Platz für neue Ideen.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© 2026 PIXELWERK GAMES · Kleine coole Games</div>
+  </footer>
+</body>
+</html>
