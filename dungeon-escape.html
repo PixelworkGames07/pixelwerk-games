@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b18">
+<title>DUNGEON ESCAPE – PIXELWERK GAMES</title>
+<style>
+:root{--bg:#101b18;--panel:#1b2923;--gold:#e5b95c;--gold2:#f6d98b;--muted:#a9b5a5;--line:#455447}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#24392d 0,#101b18 62%);color:#f2ead5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px clamp(12px,3vw,30px);border-bottom:1px solid #536044;background:#101a17eF}
+.brand{font-weight:900;letter-spacing:.13em;color:var(--gold2);font-size:clamp(15px,2.4vw,21px)}.brand small{display:block;color:#9eae99;font-size:9px;letter-spacing:.28em;margin-top:2px}
+header .tag{font-size:11px;color:#c5cdbb;border:1px solid #52614e;border-radius:20px;padding:6px 10px}
+main{width:min(1200px,100%);margin:auto;padding:16px 12px 30px}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:4px 2px 13px}.intro h1{font-size:clamp(24px,4vw,36px);margin:0;color:#f6e8c1;letter-spacing:.04em}.intro p{margin:4px 0 0;color:#aab8a4;font-size:13px}.status{color:var(--gold2);font-size:12px;text-align:right}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:13px;align-items:start}
+.game-shell{background:#0b1411;border:1px solid #586344;border-radius:14px;padding:8px;box-shadow:0 18px 50px #0008;position:relative}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;image-rendering:pixelated;background:#18231d;border-radius:8px;touch-action:none}
+.save-wheel{position:absolute;bottom:18px;left:18px;width:28px;height:28px;border:3px dotted #f0c65f;border-radius:50%;display:none;animation:spin .8s linear infinite;filter:drop-shadow(0 0 5px #f4c65c)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.side{display:grid;gap:10px}.panel{background:linear-gradient(145deg,#24352b,#18251f);border:1px solid #526148;border-radius:12px;padding:12px}.panel h2{margin:0 0 9px;color:#f0d18a;font-size:13px;letter-spacing:.1em;text-transform:uppercase}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.stat{background:#101b16;border:1px solid #384b3b;border-radius:8px;padding:8px}.stat b{display:block;font-size:19px;color:#f7e2a8}.stat span{font-size:10px;color:#aeb9a7}
+.inventory{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.slot{min-height:58px;background:#111d17;border:1px solid #40513e;border-radius:8px;padding:7px;font-size:11px;color:#d4dccb}.slot .ico{font-size:20px;display:block;margin-bottom:3px}.slot strong{color:#f4d68f}
+.goal{font-size:12px;line-height:1.55;color:#c4cfbd}.goal strong{color:#f5d88e}
+button{border:1px solid #a88643;background:linear-gradient(#e4bd67,#b88739);color:#211b10;font-weight:800;border-radius:8px;padding:9px 11px;font-size:12px;cursor:pointer}button.secondary{background:#24352b;color:#e8dfc7;border-color:#53654e}button:active{transform:translateY(1px)}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.hint{color:#9eac9a;font-size:10px;line-height:1.5;margin-top:9px}
+.mobile-pad{display:none;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px;justify-content:center;margin-top:10px}.mobile-pad button{padding:0;font-size:17px}
+.message{margin-top:9px;padding:9px 11px;border:1px solid #665637;border-radius:8px;background:#201f16;color:#f1d998;font-size:12px;min-height:36px}
+.overlay{position:absolute;inset:8px;background:#08110de8;display:flex;align-items:center;justify-content:center;border-radius:8px;text-align:center;padding:20px}.overlay-card{max-width:430px}.overlay h2{font-size:clamp(26px,5vw,42px);color:#f3d48b;letter-spacing:.08em;margin:0 0 8px}.overlay p{color:#d1d8c8;font-size:13px;line-height:1.6}.overlay button{font-size:14px;padding:12px 20px;margin-top:8px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .wide{grid-column:1/-1}.mobile-pad{display:grid}.intro{align-items:start}.status{max-width:125px}}
+@media(max-width:440px){main{padding:10px 7px}.game-shell{padding:5px}.side{gap:7px}.panel{padding:9px}.stats{gap:5px}.stat{padding:6px}.inventory{gap:4px}.slot{min-height:52px;padding:5px}.intro p{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand">PIXELWERK GAMES<small>SMALL WORLDS · BIG ADVENTURES</small></div><div class="tag">DEMO · VERSION 1.0</div></header>
+<main>
+<div class="intro"><div><h1>DUNGEON ESCAPE</h1><p>Erkunde den vergessenen Tempel. Finde drei Schlüssel. Entkomme.</p></div><div class="status" id="status">DEIN ABENTEUER BEGINNT</div></div>
+<div class="layout">
+<section>
+<div class="game-shell">
+<canvas id="game" width="960" height="600" aria-label="Spielwelt DUNGEON ESCAPE"></canvas>
+<div class="save-wheel" id="saveWheel" title="Speichert …"></div>
+<div class="overlay" id="startOverlay"><div class="overlay-card"><div style="font-size:42px">🌿</div><h2>DUNGEON ESCAPE</h2><p>Ein alter Tempel liegt verborgen im Dschungel. Drei Schlüssel öffnen das Tor. Das Schwert hilft dir, überwucherte Wege freizumachen.<br><br><b>WASD / Pfeiltasten</b> oder auf die Karte tippen. Hindernissen musst du selbst ausweichen.</p><button id="startBtn">ABENTEUER STARTEN</button></div></div>
+<div class="message" id="message">Finde deinen Weg durch die Ruinen.</div>
+<div class="mobile-pad" aria-label="Steuerkreuz"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+</div>
+<div class="controls"><button id="interactBtn">INTERAGIEREN · E</button><button class="secondary" id="mapBtn">KARTE EIN-/AUSBLENDEN</button><button class="secondary" id="newBtn">NEUES SPIEL</button></div>
+</section>
+<aside class="side">
+<div class="panel"><h2>Dein Fortschritt</h2><div class="stats"><div class="stat"><b id="keys">0 / 3</b><span>Schlüssel</span></div><div class="stat"><b id="coins">0</b><span>Münzen</span></div><div class="stat"><b id="chests">0</b><span>Truhen geöffnet</span></div><div class="stat"><b id="explore">0%</b><span>Erkundet</span></div></div></div>
+<div class="panel"><h2>Inventar</h2><div class="inventory" id="inventory"><div class="slot"><span class="ico">🎒</span>Abenteurerausrüstung</div><div class="slot"><span class="ico">🗝️</span><strong>Schlüssel</strong><br>0 von 3</div><div class="slot"><span class="ico">⚔️</span>Schwert<br>Noch nicht gefunden</div><div class="slot"><span class="ico">🪙</span>Münzen<br>0 gesammelt</div></div></div>
+<div class="panel wide"><h2>Dein Ziel</h2><div class="goal" id="goal">Erkunde den Tempel und finde <strong>drei Schlüssel</strong>. Das große Tor im Osten öffnet sich erst, wenn du alle drei hast. Halte Ausschau nach Schatztruhen und geheimen Wegen.</div><div class="hint">Steuerung: WASD / Pfeiltasten oder Zielpunkt antippen. Du läufst nicht automatisch um Hindernisse herum. Drücke E oder „Interagieren“, um nahe Dinge zu benutzen.</div></div>
+<div class="panel wide"><h2>Hinweis</h2><div class="goal">🌫️ Bereits besuchte Orte bleiben auf deiner Karte schwach sichtbar. Unbekannte Bereiche liegen im Nebel. Dein Spielstand wird automatisch gespeichert.</div></div>
+</aside>
+</div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=48,H=30,T=32;
+const $=id=>document.getElementById(id);
+let map=[],explored=new Set(),player={x:3.5,y:3.5},keys=[],sword=null,chests=[],coins=0,opened=0,hasSword=false,inventoryItems=[],messageTimer=0,won=false,started=false,mapVisible=true,saveTimer=0,lastSave=0,move={x:0,y:0},clickTarget=null,nearby=null,secretOpen=false,plateOn=false,doorOpen=false;
+const start={x:3.5,y:3.5},exit={x:44.5,y:26.5};
+function blank(){map=Array.from({length:H},()=>Array(W).fill(1));}
+function room(x,y,w,h){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>0&&j>0&&i<W-1&&j<H-1)map[j][i]=0;}
+function hall(x1,y1,x2,y2){let x=x1,y=y1;while(x!==x2){map[y][x]=0;x+=Math.sign(x2-x)}while(y!==y2){map[y][x]=0;y+=Math.sign(y2-y)}map[y][x]=0;}
+function buildMap(){
+ blank();
+ // Fixed, hand-built temple layout: broad chambers linked by winding corridors.
+ room(2,2,9,7);room(15,2,9,7);room(30,2,8,7);room(40,2,6,7);
+ room(2,13,10,7);room(17,12,10,8);room(32,13,8,7);room(41,15,5,7);
+ room(3,24,9,4);room(17,23,9,5);room(31,24,8,4);room(41,25,5,3);
+ hall(10,5,15,5);hall(23,5,30,5);hall(37,5,40,5);hall(6,8,6,13);hall(19,8,19,12);hall(34,8,34,13);hall(44,8,44,15);
+ hall(11,16,17,16);hall(27,16,32,16);hall(38,16,41,17);hall(6,19,6,24);hall(21,19,21,23);hall(35,19,35,24);hall(44,22,44,25);
+ hall(11,26,17,26);hall(25,25,31,25);
+ // decorative pillars/blocked alcoves
+ [[4,4],[8,4],[17,4],[22,7],[32,4],[36,7],[4,16],[9,17],[19,14],[25,17],[34,15],[37,18],[44,17],[5,26],[19,25],[34,26]].forEach(([x,y])=>map[y][x]=1);
+ // fixed vine barriers (sword clears them)
+ [[13,5],[14,5],[28,5],[29,5],[6,10],[6,11],[19,10],[34,10],[14,16],[15,16],[29,16],[30,16],[21,21],[35,21],[13,26],[14,26],[39,17]].forEach(([x,y])=>map[y][x]=2);
+ // a locked-looking ancient wall / secret doorway and a pressure-plate gate
+ map[13][26]=3; // secret wall
+ map[25][29]=4; // pressure door
+ map[26][29]=4;
+}
+function walkable(x,y){let t=map[Math.floor(y)]?.[Math.floor(x)];return t===0||t===2||t===3||t===4;}
+function freeCell(used=[]){let candidates=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(map[y][x]===0&&Math.hypot(x+.5-start.x,y+.5-start.y)>5&&Math.hypot(x+.5-exit.x,y+.5-exit.y)>3&&!used.some(p=>p.x===x&&p.y===y))candidates.push({x,y})}return candidates[Math.floor(Math.random()*candidates.length)]}
+function reset(newGame=true){
+ buildMap();player={...start};keys=[];coins=0;opened=0;hasSword=false;sword=freeCell();chests=[];inventoryItems=[];explored=new Set();won=false;secretOpen=false;plateOn=false;doorOpen=false;
+ let used=[sword];for(let i=0;i<3;i++){let p=freeCell(used);keys.push(p);used.push(p)}
+ // fixed chest locations with variable rewards
+ [[8,6],[20,6],[35,6],[5,17],[23,15],[36,17],[7,26],[23,25],[34,26]].forEach(([x,y])=>{if(map[y][x]===0)chests.push({x,y,open:false,reward:null})});
+ clickTarget=null;explored.add(cellKey(3,3));if(newGame){started=true;$('startOverlay').style.display='none';say('Ein neuer Durchlauf! Schlüssel und Schwert liegen diesmal an anderen Orten.')}
+ updateUI();save(true);
+}
+function cellKey(x,y){return x+','+y}
+function say(s){$('message').textContent=s;messageTimer=4}
+function near(a,b,d=1.15){return Math.hypot(a.x-b.x,a.y-b.y)<d}
+function findNear(){nearby=null;for(let k of keys)if(!k.found&&near(player,{x:k.x+.5,y:k.y+.5}))nearby={type:'key',obj:k};if(sword&&!hasSword&&near(player,{x:sword.x+.5,y:sword.y+.5}))nearby={type:'sword',obj:sword};for(let c of chests)if(!c.open&&near(player,{x:c.x+.5,y:c.y+.5}))nearby={type:'chest',obj:c};if(near(player,exit,1.4))nearby={type:'exit'};if(near(player,{x:26.5,y:13.5},1.4)&&!secretOpen)nearby={type:'secret'};if(near(player,{x:27.5,y:25.5},1.3))nearby={type:'plate'};}
+function interact(){
+ findNear();if(!nearby){say('Hier gibt es gerade nichts zum Interagieren.');return}
+ let n=nearby;
+ if(n.type==='key'){n.obj.found=true; say('✨ Schlüssel gefunden!');}
+ if(n.type==='sword'){hasSword=true;sword=null;inventoryItems.push('Altes Tempelschwert');say('⚔️ Du hast das Tempelschwert gefunden! Ranken können jetzt entfernt werden.')}
+ if(n.type==='chest'){n.obj.open=true;opened++;let r=Math.random();if(r<.48){let amount=5+Math.floor(Math.random()*21);coins+=amount;n.obj.reward='coins';say('🪙 In der Truhe liegen '+amount+' Münzen!')}else if(r<.77){let item=['Smaragd-Amulett','Alter Kompass','Sonnensiegel'][Math.floor(Math.random()*3)];inventoryItems.push(item);n.obj.reward=item;say('✨ Besonderer Gegenstand gefunden: '+item)}else{let clue='Hinweis auf einen geheimen Raum';inventoryItems.push(clue);n.obj.reward='clue';say('📜 Du findest einen Hinweis auf einen geheimen Raum.')}
+ }
+ if(n.type==='exit'){if(keys.filter(k=>k.found).length===3){won=true;say('🏆 Das Tempeltor öffnet sich! Du hast den Dungeon geschafft!');}else say('Das Tor ist verschlossen. Dir fehlen noch '+(3-keys.filter(k=>k.found).length)+' Schlüssel.')}
+ if(n.type==='secret'){secretOpen=true;map[13][26]=0;say('🪨 Ein verborgener Durchgang öffnet sich!')}
+ if(n.type==='plate'){plateOn=true;doorOpen=true;map[25][29]=0;map[26][29]=0;say('🔘 Der Druckschalter aktiviert ein altes Tor.')}
+ updateUI();save();
+}
+function moveBy(dx,dy,dt){let speed=(map[Math.floor(player.y)]?.[Math.floor(player.x)]===2&&!hasSword)?1.35:3.0;let nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;
+ // axis collision keeps movement responsive; no automatic route finding
+ if(dx!==0&&!blocked(nx,player.y))player.x=nx;
+ if(dy!==0&&!blocked(player.x,ny))player.y=ny;
+}
+function blocked(x,y){let r=.22;return !walkable(x-r,y-r)||!walkable(x+r,y-r)||!walkable(x-r,y+r)||!walkable(x+r,y+r)}
+function setMove(dir){let d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];if(d){move={x:d[0],y:d[1]};clickTarget=null}}
+function stopMove(){move={x:0,y:0}}
+document.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();setMove(b.dataset.dir)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stopMove))});
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase(),d={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(d){e.preventDefault();setMove(d)}if(k==='e'||k===' '){e.preventDefault();interact()}});
+window.addEventListener('keyup',e=>{if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(e.key.toLowerCase()))stopMove()});
+canvas.addEventListener('pointerdown',e=>{if(!started)return;let r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height;let px=(e.clientX-r.left)*sx,py=(e.clientY-r.top)*sy;let cam=camera();let wx=px/T+cam.x,wy=py/T+cam.y;clickTarget={x:wx,y:wy};move={x:0,y:0};});
+function camera(){let vw=canvas.width/T,vh=canvas.height/T;return{x:Math.max(0,Math.min(W-vw,player.x-vw/2)),y:Math.max(0,Math.min(H-vh,player.y-vh/2))}}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);let cam=camera(),vw=canvas.width/T,vh=canvas.height/T;
+ for(let y=Math.floor(cam.y);y<Math.ceil(cam.y+vh);y++)for(let x=Math.floor(cam.x);x<Math.ceil(cam.x+vw);x++){
+ let sx=Math.floor((x-cam.x)*T),sy=Math.floor((y-cam.y)*T),t=map[y]?.[x]??1;
+ if(t===1){ctx.fillStyle='#37443a';ctx.fillRect(sx,sy,T,T);ctx.fillStyle='#4b5748';ctx.fillRect(sx+2,sy+2,T-4,5);ctx.fillStyle='#27342c';ctx.fillRect(sx+3,sy+10,T-6,T-13);ctx.fillStyle='#58624c';ctx.fillRect(sx+5,sy+6,5,3)}
+ else{ctx.fillStyle=(x+y)%2?'#9b875e':'#a48e62';ctx.fillRect(sx,sy,T,T);ctx.fillStyle='#b4a078';ctx.fillRect(sx+3,sy+4,3,2);ctx.fillStyle='#887751';ctx.fillRect(sx+22,sy+23,4,2);if((x*7+y*13)%11===0){ctx.fillStyle='#7d8b54';ctx.fillRect(sx+7,sy+19,5,3)}}
+ if(t===2){ctx.font='22px serif';ctx.fillText('🌿',sx+3,sy+25)}
+ if(t===3){ctx.fillStyle='#64523a';ctx.fillRect(sx+2,sy+2,T-4,T-4);ctx.fillStyle='#c2a56a';ctx.fillRect(sx+5,sy+5,T-10,T-10);ctx.fillStyle='#314333';ctx.fillRect(sx+11,sy+9,10,15)}
+ if(t===4){ctx.fillStyle='#76623e';ctx.fillRect(sx+3,sy+2,T-6,T-4);ctx.fillStyle='#d2b46d';ctx.fillRect(sx+5,sy+7,T-10,4)}
+ // pillars
+ if(t===1&&[[4,4],[8,4],[17,4],[22,7],[32,4],[36,7],[4,16],[9,17],[19,14],[25,17],[34,15],[37,18],[44,17],[5,26],[19,25],[34,26]].some(p=>p[0]===x&&p[1]===y)){ctx.fillStyle='#77806a';ctx.fillRect(sx+7,sy+7,18,18);ctx.fillStyle='#a1a184';ctx.fillRect(sx+9,sy+7,14,4)}
+ }
+ // objects, drawn above terrain
+ const drawItem=(p,emoji)=>{if(!p)return;let sx=(p.x+.5-cam.x)*T,sy=(p.y+.5-cam.y)*T;ctx.font='23px serif';ctx.textAlign='center';ctx.fillText(emoji,sx,sy+8)};
+ keys.forEach(k=>{if(!k.found)drawItem(k,'🗝️')});if(sword&&!hasSword)drawItem(sword,'⚔️');
+ chests.forEach(c=>{if(!c.open)drawItem(c,'🧰');else drawItem(c,'📦')});
+ drawItem({x:44,y:26},keys.every(k=>k.found)?'🚪':'🔒');
+ // subtle decorative vines/plants
+ [[3,7],[10,3],[16,8],[31,8],[39,4],[3,18],[10,14],[18,18],[26,18],[33,19],[42,21],[4,25],[24,27],[37,26]].forEach(([x,y])=>{let sx=(x+.5-cam.x)*T,sy=(y+.5-cam.y)*T;ctx.font='16px serif';ctx.fillText('🌱',sx,sy+5)});
+ // player shadow and sprite
+ let px=(player.x-cam.x)*T,py=(player.y-cam.y)*T;ctx.fillStyle='#263026';ctx.beginPath();ctx.ellipse(px,py+8,10,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d9b17a';ctx.fillRect(px-6,py-13,12,12);ctx.fillStyle='#3d5739';ctx.fillRect(px-8,py-5,16,13);ctx.fillStyle='#b18b5c';ctx.fillRect(px-8,py+7,6,7);ctx.fillRect(px+2,py+7,6,7);ctx.fillStyle='#443326';ctx.fillRect(px-6,py-16,12,5);ctx.fillStyle='#25271f';ctx.fillRect(px-3,py-9,2,2);ctx.fillRect(px+3,py-9,2,2);if(hasSword){ctx.fillStyle='#d9d9c2';ctx.fillRect(px+8,py-12,3,18);ctx.fillStyle='#b98b42';ctx.fillRect(px+6,py-3,7,3)}
+ // click destination marker
+ if(clickTarget){let sx=(clickTarget.x-cam.x)*T,sy=(clickTarget.y-cam.y)*T;ctx.strokeStyle='#f3d47f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx,sy,7,0,Math.PI*2);ctx.stroke()}
+ // fog of war, per tile: unknown dark; explored but away from player dim
+ let cx=Math.floor(player.x),cy=Math.floor(player.y);for(let y=Math.floor(cam.y);y<Math.ceil(cam.y+vh);y++)for(let x=Math.floor(cam.x);x<Math.ceil(cam.x+vw);x++){
+ let d=Math.hypot(x+.5-player.x,y+.5-player.y),seen=explored.has(cellKey(x,y));if(d>4.4){ctx.fillStyle=seen?'rgba(5,13,10,.48)':'rgba(3,9,7,.94)';ctx.fillRect((x-cam.x)*T,(y-cam.y)*T,T+1,T+1)}else if(d>3.1){ctx.fillStyle='rgba(4,10,8,'+((d-3.1)*.18)+')';ctx.fillRect((x-cam.x)*T,(y-cam.y)*T,T+1,T+1)}}
+ // map overlay inset
+ if(mapVisible){ctx.fillStyle='#111b16d9';ctx.fillRect(12,12,142,88);ctx.strokeStyle='#c7a85d';ctx.strokeRect(12,12,142,88);let mw=136/W,mh=82/H;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(explored.has(cellKey(x,y))){ctx.fillStyle=map[y][x]===1?'#77745e':'#c3b17c';ctx.fillRect(15+x*mw,15+y*mh,Math.max(1,mw),Math.max(1,mh))}ctx.fillStyle='#f4d17c';ctx.fillRect(15+player.x*mw-2,15+player.y*mh-2,4,4);ctx.font='9px system-ui';ctx.fillStyle='#e7d6a5';ctx.fillText('TEMPELKARTE',18,96)}
+ if(won){ctx.fillStyle='#08110dbb';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.textAlign='center';ctx.fillStyle='#f6d78e';ctx.font='bold 34px system-ui';ctx.fillText('DUNGEON GESCHAFFT!',canvas.width/2,canvas.height/2-8);ctx.fillStyle='#f1ead7';ctx.font='16px system-ui';ctx.fillText('Du hast den alten Tempel verlassen.',canvas.width/2,canvas.height/2+24)}
+}
+function updateUI(){
+ let got=keys.filter(k=>k.found).length;$('keys').textContent=got+' / 3';$('coins').textContent=coins;$('chests').textContent=opened;
+ let pct=Math.round(explored.size/(W*H)*100);$('explore').textContent=pct+'%';
+ $('status').textContent=won?'TEMPEL GESCHAFFT':hasSword?'TEMPELSCHWERT GEFUNDEN':'AUF SCHATZSUCHE';
+ let inv='<div class="slot"><span class="ico">🎒</span>Abenteurerausrüstung</div><div class="slot"><span class="ico">🗝️</span><strong>Schlüssel</strong><br>'+got+' von 3</div><div class="slot"><span class="ico">⚔️</span>Schwert<br>'+(hasSword?'Gefunden':'Noch nicht gefunden')+'</div><div class="slot"><span class="ico">🪙</span>Münzen<br>'+coins+' gesammelt</div>';
+ inventoryItems.forEach(it=>inv+='<div class="slot"><span class="ico">✨</span>'+it+'</div>');$('inventory').innerHTML=inv;
+ $('goal').innerHTML=won?'<strong>Geschafft!</strong> Du hast den Dungeon verlassen.':'Erkunde den Tempel und finde <strong>'+(3-got)+' weitere Schlüssel</strong>. '+(hasSword?'Nutze dein Schwert, um Ranken zu entfernen.':'Finde das Schwert, um Ranken zu entfernen.')+' Das große Tor liegt im Osten.';
+}
+function reveal(){let r=5;for(let y=Math.floor(player.y-r);y<=player.y+r;y++)for(let x=Math.floor(player.x-r);x<=player.x+r;x++)if(x>=0&&y>=0&&x<W&&y<H&&Math.hypot(x+.5-player.x,y+.5-player.y)<r)explored.add(cellKey(x,y))}
+function removeVines(){if(!hasSword)return;let x=Math.floor(player.x),y=Math.floor(player.y);let dirs=[[0,-1],[0,1],[-1,0],[1,0]];for(let [dx,dy] of dirs){if(map[y+dy]?.[x+dx]===2){map[y+dy][x+dx]=0;say('⚔️ Du hast die Ranken zerteilt. Der Weg ist frei!');save();return}}}
+function save(force=false){let now=Date.now();if(!force&&now-lastSave<1500)return;lastSave=now;$('saveWheel').style.display='block';let data={player,explored:[...explored],keys,sword,chests,coins,opened,hasSword,inventoryItems,map,secretOpen,plateOn,doorOpen,won};try{localStorage.setItem('pixelwerk_dungeon_escape_v1',JSON.stringify(data))}catch(e){}setTimeout(()=>$('saveWheel').style.display='none',650)}
+function load(){try{let raw=localStorage.getItem('pixelwerk_dungeon_escape_v1');if(!raw)return false;let d=JSON.parse(raw);if(!d.map||!d.player)return false;Object.assign({},{});
+ player=d.player;explored=new Set(d.explored||[]);keys=d.keys||[];sword=d.sword;chests=d.chests||[];coins=d.coins||0;opened=d.opened||0;hasSword=!!d.hasSword;inventoryItems=d.inventoryItems||[];map=d.map;secretOpen=!!d.secretOpen;plateOn=!!d.plateOn;doorOpen=!!d.doorOpen;won=!!d.won;started=true;$('startOverlay').style.display='none';updateUI();say('Willkommen zurück! Dein Abenteuer wurde wiederhergestellt.');return true}catch(e){return false}}
+canvas.addEventListener('dblclick',interact);
+$('interactBtn').onclick=()=>{removeVines();interact()};
+$('mapBtn').onclick=()=>{mapVisible=!mapVisible};
+$('newBtn').onclick=()=>{if(confirm('Neues Abenteuer starten? Dein bisheriger Spielstand wird überschrieben.'))reset(true)};
+$('startBtn').onclick=()=>{if(!load())reset(true)};
+function tick(ts){let dt=Math.min(.04,(ts-(tick.last||ts))/1000);tick.last=ts;if(started&&!won){
+ if(clickTarget){let dx=clickTarget.x-player.x,dy=clickTarget.y-player.y,dist=Math.hypot(dx,dy);if(dist<.13){clickTarget=null}else{let speed=(map[Math.floor(player.y)]?.[Math.floor(player.x)]===2&&!hasSword)?1.15:2.7,step=Math.min(dist,speed*dt),nx=player.x+dx/dist*step,ny=player.y+dy/dist*step;if(!blocked(nx,player.y))player.x=nx;else{clickTarget=null}if(clickTarget){if(!blocked(player.x,ny))player.y=ny;else clickTarget=null}}}
+ else if(move.x||move.y)moveBy(move.x,move.y,dt);
+ // auto collect keys and sword when walking over them
+ keys.forEach(k=>{if(!k.found&&near(player,{x:k.x+.5,y:k.y+.5},.48)){k.found=true;say('✨ Schlüssel eingesammelt!');updateUI();save()}});
+ if(sword&&!hasSword&&near(player,{x:sword.x+.5,y:sword.y+.5},.48)){hasSword=true;sword=null;inventoryItems.push('Altes Tempelschwert');say('⚔️ Tempelschwert gefunden!');updateUI();save()}
+ findNear();for(const c of chests){if(!c.open&&near(player,{x:c.x+.5,y:c.y+.5},.62)){interact();break}}reveal();saveTimer+=dt;if(saveTimer>8){saveTimer=0;save()}if(messageTimer>0)messageTimer-=dt;
+ }
+ draw();requestAnimationFrame(tick)}
+buildMap();if(!load()){started=false;reset(false);started=false;$('startOverlay').style.display='flex'}else started=true;
+requestAnimationFrame(tick);
+})();
+</script>
+</body></html>
